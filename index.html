@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration System | CEO Hasnain</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #000080; /* Navy Blue */
+            --secondary-blue: #0000cd;
+            --white: #ffffff;
+            --bg-color: #f4f7f6;
+            --bg-image: none;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { 
+            margin: 0; 
+            background-color: var(--bg-color); 
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-attachment: fixed;
+            transition: all 0.5s ease;
+        }
+
+        /* Animations */
+        @keyframes flyout {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Login Overlay */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--primary-blue); display: flex; justify-content: center;
+            align-items: center; z-index: 1000; color: white;
+        }
+
+        .login-box { background: white; padding: 30px; border-radius: 8px; color: #333; width: 350px; text-align: center; }
+        .login-box input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; }
+        .login-box button { background: var(--primary-blue); color: white; border: none; padding: 10px 20px; cursor: pointer; width: 100%; }
+
+        /* Header & Nav */
+        header { 
+            background: var(--primary-blue); color: white; padding: 15px 30px; 
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .action-icons { display: flex; gap: 20px; align-items: center; }
+        .action-icons i { cursor: pointer; font-size: 20px; transition: transform 0.2s; }
+        .action-icons i:hover { transform: scale(1.2); }
+
+        /* Main Content */
+        .container { max-width: 900px; margin: 30px auto; animation: flyout 0.6s ease-out; display: none; }
+        
+        .form-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        h2 { color: var(--primary-blue); border-bottom: 2px solid var(--primary-blue); padding-bottom: 10px; }
+
+        .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label { font-weight: bold; margin-bottom: 5px; color: #555; }
+        .input-group input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+
+        /* Blue Action Box */
+        .blue-action-box { 
+            background: #007bff; color: white; padding: 20px; border-radius: 8px; 
+            margin-top: 25px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .btn-group { display: flex; gap: 10px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-save { background: #28a745; color: white; }
+        .btn-discard { background: #dc3545; color: white; }
+        .btn-print { background: white; color: #007bff; }
+
+        /* Student List Table */
+        .data-section { margin-top: 40px; background: white; padding: 20px; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { background: var(--primary-blue); color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+
+        /* Settings Sidebar */
+        #settings-menu {
+            position: fixed; right: -300px; top: 0; width: 300px; height: 100%;
+            background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: 0.3s; z-index: 999; padding: 20px;
+        }
+        #settings-menu.active { right: 0; }
+
+        .theme-opt { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; }
+        .dot { height: 30px; width: 30px; border-radius: 50%; cursor: pointer; border: 2px solid #ddd; }
+
+        /* Footer Signature */
+        .footer-sig { 
+            text-align: center; margin-top: 40px; padding: 20px; 
+            font-size: 1.1em; color: var(--primary-blue); 
+        }
+        .signature-font { 
+            font-family: 'Brush Script MT', cursive; font-size: 1.5em; font-weight: bold; 
+        }
+
+        /* Action Menu (3 dots) */
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-content {
+            display: none; position: absolute; right: 0; background-color: #f9f9f9;
+            min-width: 100px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); z-index: 1;
+        }
+        .dropdown:hover .dropdown-content { display: block; }
+        .dropdown-content button { width: 100%; padding: 8px; border: none; text-align: left; cursor: pointer; }
+        .dropdown-content button:hover { background: #eee; }
+
+        @media print {
+            .login-overlay, .blue-action-box, header, .data-section, #settings-menu { display: none !important; }
+            .container { display: block !important; margin: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-box">
+        <h2>CEO Login</h2>
+        <input type="text" id="user" placeholder="Username (Hasnain)">
+        <input type="password" id="pass" placeholder="Password (12345)">
+        <button onclick="checkLogin()">Login</button>
+    </div>
+</div>
+
+<header id="nav-bar" style="display: none;">
+    <div><strong>Student Portal</strong></div>
+    <div class="action-icons">
+        <i class="fas fa-cog" onclick="toggleSettings()"></i>
+        <i class="fas fa-sign-out-alt" onclick="logout()"></i>
+        <span>CEO: Hasnain</span>
+    </div>
+</header>
+
+<div class="container" id="main-app">
+    <div class="form-card">
+        <h2>Student Registration</h2>
+        <form id="regForm">
+            <div class="grid-form">
+                <div class="input-group">
+                    <label>Student Name</label>
+                    <input type="text" id="sName" required>
+                </div>
+                <div class="input-group">
+                    <label>Father's Name</label>
+                    <input type="text" id="fName" required>
+                </div>
+                <div class="input-group">
+                    <label>Address</label>
+                    <input type="text" id="address" required>
+                </div>
+                <div class="input-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="mobile" required>
+                </div>
+                <div class="input-group">
+                    <label>Joining Date</label>
+                    <input type="date" id="joinDate" required>
+                </div>
+                <div class="input-group">
+                    <label>Class</label>
+                    <input type="text" id="class" required>
+                </div>
+                <div class="input-group">
+                    <label>Total Fees</label>
+                    <input type="number" id="totalFees" oninput="calcRemaining()" value="0">
+                </div>
+                <div class="input-group">
+                    <label>Obtained Fees</label>
+                    <input type="number" id="obtFees" oninput="calcRemaining()" value="0">
+                </div>
+                <div class="input-group">
+                    <label>Remaining Fees</label>
+                    <input type="number" id="remFees" readonly style="background: #eee;">
+                </div>
+            </div>
+
+            <div class="blue-action-box">
+                <div class="status">Action Controls:</div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-discard" onclick="resetForm()">Discard</button>
+                    <button type="button" class="btn btn-print" onclick="window.print()">Print</button>
+                    <button type="button" class="btn btn-save" onclick="saveStudent()">Save Student</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="data-section">
+        <h3>Registered Students</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>Remaining</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-sig">
+        Made by IT Engineer: <strong>Hasnain Haider</strong><br>
+        <span class="signature-font">03014464374</span>
+    </div>
+</div>
+
+<div id="settings-menu">
+    <h3>Settings</h3>
+    <hr>
+    <h4>Change Theme</h4>
+    <div class="theme-opt">
+        <div class="dot" style="background: #000080;" onclick="changeTheme('#000080')"></div>
+        <div class="dot" style="background: #1a2a6c;" onclick="changeTheme('#1a2a6c')"></div>
+        <div class="dot" style="background: #8e44ad;" onclick="changeTheme('#8e44ad')"></div>
+        <div class="dot" style="background: #2c3e50;" onclick="changeTheme('#2c3e50')"></div>
+    </div>
+    
+    <h4>Change Password</h4>
+    <input type="password" id="oldPass" placeholder="Last Password" style="width:100%; padding:8px; margin-bottom:5px;">
+    <input type="password" id="newPass" placeholder="New Password" style="width:100%; padding:8px; margin-bottom:5px;">
+    <button onclick="updatePassword()" style="width:100%; background:navy; color:white; border:none; padding:8px;">Update</button>
+    <br><br>
+    <button onclick="toggleSettings()" style="width:100%; padding:8px;">Close</button>
+</div>
+
+<script>
+    let currentCEO = "Hasnain";
+    let currentPass = "12345";
+    let students = JSON.parse(localStorage.getItem('students')) || [];
+    let editIndex = null;
+
+    function checkLogin() {
+        const u = document.getElementById('user').value;
+        const p = document.getElementById('pass').value;
+        if(u === currentCEO && p === currentPass) {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('nav-bar').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'block';
+            renderTable();
+        } else {
+            alert("Invalid Credentials");
+        }
+    }
+
+    function logout() {
+        location.reload();
+    }
+
+    function calcRemaining() {
+        const total = document.getElementById('totalFees').value || 0;
+        const obt = document.getElementById('obtFees').value || 0;
+        document.getElementById('remFees').value = total - obt;
+    }
+
+    function saveStudent() {
+        const student = {
+            sName: document.getElementById('sName').value,
+            fName: document.getElementById('fName').value,
+            address: document.getElementById('address').value,
+            mobile: document.getElementById('mobile').value,
+            joinDate: document.getElementById('joinDate').value,
+            class: document.getElementById('class').value,
+            total: document.getElementById('totalFees').value,
+            obt: document.getElementById('obtFees').value,
+            rem: document.getElementById('remFees').value
+        };
+
+        if(!student.sName || !student.mobile) return alert("Fill Name and Mobile!");
+
+        if(editIndex !== null) {
+            students[editIndex] = student;
+            editIndex = null;
+        } else {
+            students.push(student);
+        }
+
+        localStorage.setItem('students', JSON.stringify(students));
+        resetForm();
+        renderTable();
+        alert("Data Saved Successfully!");
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('studentTableBody');
+        tbody.innerHTML = '';
+        students.forEach((s, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.sName}</td>
+                    <td>${s.class}</td>
+                    <td>${s.rem}</td>
+                    <td>
+                        <div class="dropdown">
+                            <i class="fas fa-ellipsis-v" style="cursor:pointer; padding:5px 10px;"></i>
+                            <div class="dropdown-content">
+                                <button onclick="viewStudent(${index})">Edit</button>
+                                <button onclick="deleteStudent(${index})" style="color:red">Remove</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function deleteStudent(index) {
+        if(confirm("Confirm Remove Student?")) {
+            students.splice(index, 1);
+            localStorage.setItem('students', JSON.stringify(students));
+            renderTable();
+        }
+    }
+
+    function viewStudent(index) {
+        const s = students[index];
+        document.getElementById('sName').value = s.sName;
+        document.getElementById('fName').value = s.fName;
+        document.getElementById('address').value = s.address;
+        document.getElementById('mobile').value = s.mobile;
+        document.getElementById('joinDate').value = s.joinDate;
+        document.getElementById('class').value = s.class;
+        document.getElementById('totalFees').value = s.total;
+        document.getElementById('obtFees').value = s.obt;
+        document.getElementById('remFees').value = s.rem;
+        editIndex = index;
+        window.scrollTo(0,0);
+    }
+
+    function resetForm() {
+        document.getElementById('regForm').reset();
+        editIndex = null;
+    }
+
+    function toggleSettings() {
+        document.getElementById('settings-menu').classList.toggle('active');
+    }
+
+    function changeTheme(color) {
+        document.documentElement.style.setProperty('--primary-blue', color);
+    }
+
+    function updatePassword() {
+        const old = document.getElementById('oldPass').value;
+        const nPass = document.getElementById('newPass').value;
+        if(old === currentPass) {
+            currentPass = nPass;
+            alert("Password Updated!");
+            toggleSettings();
+        } else {
+            alert("Old Password Incorrect!");
+        }
+    }
+</script>
+
+</body>
+</html>
